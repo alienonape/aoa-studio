@@ -1,0 +1,33 @@
+{
+  "id": 1483,
+  "name": "#1483",
+  "image": "https://i2.seadn.io/ethereum/0x02aa731631c6d7f8241d74f906f5b51724ab98f8/6c644fa083a99afb5892be09fd96ea57.png",
+  "mml": "https://arweave.net/RXHMyzEVlbcFoTTwhMz5gs2i4Go_EvEZ_OekFub662U/1483.mml",
+  "nifty3d": "https://arweave.net/9-xJJ3tDriWJU4POipa2S9FDai9OB7g3RTTbuJ4JrYk",
+  "attributes": [
+    {
+      "value": "Grass Green",
+      "trait_type": "Background"
+    },
+    {
+      "value": "Lava",
+      "trait_type": "Fur"
+    },
+    {
+      "value": "Painful",
+      "trait_type": "Mouth"
+    },
+    {
+      "value": "Round Glasses",
+      "trait_type": "Eyes"
+    },
+    {
+      "value": "Gym",
+      "trait_type": "Clothes"
+    },
+    {
+      "value": "Elvis",
+      "trait_type": "Hat"
+    }
+  ]
+}

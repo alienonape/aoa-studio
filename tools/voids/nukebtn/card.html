@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../../../layouts/a.css">
+<style>html,body{margin:0;background:#070b14;height:100%}#lk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#101a30,#070b14 70%)}
+#lk #grid{display:grid;grid-template-columns:repeat(3,150px);gap:10px;zoom:1.55}</style></head><body>
+<div id="lk"><div id="grid" class="lk-grid g-frens"></div></div>
+<script type="module">
+// Preview harness: the real nukeButtonArt in an Alien Frens card (a.css), neighbours for context. Launch → event only.
+import { nukeButtonArt } from '../../../js/nuke_button.js';
+const g = document.getElementById('grid');
+const mk = (name, img, art) => { const c = document.createElement('button'); c.className = 'lk-card t-epic'; c.dataset.tier = 'epic';
+  const a = document.createElement('div'); a.className = 'lk-art'; if (art) { a.classList.add('nkb-art'); a.append(art); } else { const i = new Image(); i.src = img; a.append(i); }
+  c.append(a); c.insertAdjacentHTML('beforeend', `<div class="lk-cname">${name}</div><div class="lk-csub">Alien Frens</div><div class="lk-tier">EPIC</div>`); g.append(c); return c; };
+mk('Primal8 Nana', '../../../assets/anim/nana_thumb.png'); mk('The Voids · Nuke', null, nukeButtonArt(() => { window.launched = true; })); mk('Lil Mutant', '../../../assets/anim/mutant_thumb.png');
+window.ready = true;
+</script></body></html>

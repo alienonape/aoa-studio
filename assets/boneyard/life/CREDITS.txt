@@ -1,0 +1,51 @@
+Alien House sea life and birds — third-party models
+====================================================
+
+All of these are free, redistributable models used as downloaded (rig,
+animations and mesh unchanged). We only scale, place, and compress them
+for phones (meshopt / existing texture encoding). No paid assets.
+
+Sea Turtle
+  Author / source: tevy (https://tevy.dev/models/sea-turtle)
+  File: sea-turtle.glb (v1 LOD0)
+  License: CC0 1.0 Universal
+  https://creativecommons.org/publicdomain/zero/1.0/
+  Rigged, with swim (2.5 s) and glide (3.0 s) clips.
+
+Reef Fish
+  Author / source: tevy (https://tevy.dev/models/reef-fish)
+  File: reef-fish.glb (v1 LOD0)
+  License: CC0 1.0 Universal
+  Rigged, with swim, swim_fast and turn_L clips. Used for the near-shore school.
+
+Manta Ray
+  Author / source: tevy (https://tevy.dev/models/manta-ray)
+  File: manta-ray.glb (v1 LOD0)
+  License: CC0 1.0 Universal
+  Rigged, with swim and glide clips. Distant path around the island.
+
+Blue Tang
+  Author: Quaternius (https://quaternius.com/packs/animatedfish.html)
+  Source: Poly Pizza https://poly.pizza/m/TQaMo8GTJl
+  File: blue-tang.glb
+  License: CC0 1.0 Universal (Public Domain)
+  Rigged, Swimming_Normal / Swimming_Fast (and other) clips.
+
+Butterfly Fish
+  Author: Quaternius (https://quaternius.com/packs/animatedfish.html)
+  Source: Poly Pizza https://poly.pizza/m/s2MkBeSzGy
+  File: butterfly-fish.glb
+  License: CC0 1.0 Universal (Public Domain)
+  Rigged, Swimming_Normal / Swimming_Fast (and other) clips.
+
+Stork (island birds)
+  Author: mirada (https://mirada.com/) from ROME (http://www.ro.me/)
+  Source: three.js examples, models/gltf/Stork.glb
+    https://github.com/mrdoob/three.js/blob/r160/examples/models/gltf/Stork.glb
+    Shown in examples/webgl_gpgpu_birds_gltf.html with the credit
+    "Flamingo by mirada from rome" (same ROME bird set: Stork, Parrot, Flamingo).
+  File: stork.glb
+  License: distributed with the three.js examples (MIT). Attribution:
+    Stork by mirada from ROME (ro.me).
+  Morph-target fly clip "storkFly_B_" (~1.3 s flap cycle). Used as-is;
+  flap and glide are the same clip at different time scales (no mesh edits).

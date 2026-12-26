@@ -1,0 +1,45 @@
+:root{--bg:#050505;--bar:#121212;--bar2:#1b1b1b;--line:#2a2a2a;--fg:#f4f5f0;--mut:#8b8d88;--acc:#b6ff3b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;font:500 13px/1.2 "Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+canvas#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none!important}
+#loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,5,5,.55);z-index:8;pointer-events:none;transition:opacity .25s}
+#loading.done{opacity:0}
+#loadingText{font-size:10px;letter-spacing:.16em;font-weight:800;text-transform:uppercase}
+.track{width:160px;height:3px;background:#222;border-radius:3px;overflow:hidden}#loadingFill{height:100%;width:0;background:var(--fg);transition:width .2s}
+#toast{position:fixed;top:90px;left:50%;transform:translateX(-50%);background:#f4f5f0;color:#111;font-weight:800;font-size:11px;letter-spacing:.08em;padding:9px 14px;border-radius:12px;opacity:0;transition:opacity .2s;z-index:9;pointer-events:none}
+#toast.show{opacity:1}
+#rec{position:fixed;top:90px;right:20px;background:#d22;color:#fff;font-weight:800;font-size:11px;padding:7px 10px;border-radius:10px;z-index:9}
+body.noui #toast{display:none!important}
+/* Game Locker failed to load (after retries): error + reload inside the shell; never another UI */
+#lkFail{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 26px;background:#0d1426f2;border:2px solid #7cff4f;color:#dbe7ff;font:600 15px/1.3 Rajdhani,Arial,sans-serif;text-align:center;max-width:min(360px,calc(100vw - 32px))}
+#lkFail b{font:400 22px "Russo One",Arial,sans-serif;color:#fff}#lkFail button{margin-top:6px;padding:12px 26px;border:0;background:#7cff4f;color:#071002;font:700 16px Rajdhani,Arial,sans-serif;letter-spacing:.2em;cursor:pointer}
+html.lk-failed #loading{opacity:.35}
+
+/* [2026-10-31] full-screen stage (FULL SCREEN button, ?fs=1 or F): only the framed 3D canvas + its control bar on black.
+   Everything else is hidden, not removed (dialogs, loading, toasts, save prompt and the REC timer stay visible). */
+body.aoa-stage{background:#000!important}
+body.aoa-stage *{visibility:hidden!important}
+body.aoa-stage #c,body.aoa-stage #stageUi,body.aoa-stage #stageUi *,body.aoa-stage #stageCount,body.aoa-stage #stageCount *,
+body.aoa-stage #aoaNukeGlitch,body.aoa-stage #aoaNukeGlitch *,body.aoa-stage #aoaNukeFlash,body.aoa-stage #loading,body.aoa-stage #loading *,
+body.aoa-stage #toast,body.aoa-stage #rec,body.aoa-stage #rec *,body.aoa-stage #aoaSave,body.aoa-stage #aoaSave *,body.aoa-stage .lk-mov,body.aoa-stage .lk-mov *{visibility:visible!important}
+body.aoa-stage.noui #toast{display:block!important;z-index:9600}
+body.aoa-stage #rec{z-index:9600;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+body.aoa-stage #loading{z-index:9100}
+body.aoa-stage .lk-mov{z-index:9500!important}
+body.aoa-stage #aoaSave{z-index:9600!important}
+#stageUi{position:fixed;z-index:9001;display:flex;gap:6px;align-items:center;padding:4px;max-width:calc(100vw - 8px)}
+#stageUi[data-side=right]{flex-direction:column;max-height:calc(100vh - 8px)}
+#stageUi button{min-width:44px;height:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  font:700 12px/1 Rajdhani,"Arial Narrow",system-ui,sans-serif;letter-spacing:.12em;color:#e8ffe0;background:#0b1222e6;border:1px solid #ffffff2e;border-radius:0;cursor:pointer;touch-action:manipulation}
+#stageUi[data-side=right] button{width:52px;padding:0 4px;font-size:11px;letter-spacing:.06em}
+#stageUi button:hover,#stageUi button:focus-visible{border-color:#7cff4f}
+#stageUi button.rec{background:#e3262b;border-color:#ff8a80;color:#fff;min-width:72px}
+#stageUi[data-side=right] button.rec{min-width:0}
+#stageUi button.rec i{width:10px;height:10px;border-radius:50%;background:#fff;flex:none}
+#stageUi.busy button:not(.rec):not([data-mode]){opacity:.35;pointer-events:none}
+#stageCount{position:fixed;z-index:9002;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;color:#fff;text-shadow:0 2px 12px #000}
+#stageCount b{font:400 min(22vw,140px)/1 "Russo One",Arial,sans-serif}#stageCount span{font:700 13px Rajdhani,Arial,sans-serif;letter-spacing:.24em}
+@media (max-width:359px){#stageUi button{min-width:40px;padding:0 6px;font-size:11px;letter-spacing:.04em}#stageUi button.rec{min-width:60px}}

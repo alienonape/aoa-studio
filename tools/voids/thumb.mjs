@@ -1,0 +1,14 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 0.5 });
+await ctx.addInitScript(() => { localStorage.setItem('aoa.wallet', '0xf563fac20FE0f85E573fEFEe0013d5a2062A41d3'); localStorage.setItem('aoa:sfx', 'off'); });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => console.log('PAGEERROR', String(e).slice(0, 300)));
+await page.goto('http://127.0.0.1:8231/?id=3253&sfx=0', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => window.aoa?.state?.ready, null, { timeout: 300000, polling: 500 });
+await page.evaluate(() => aoa.setVoids('voids-nuke'));
+await page.waitForTimeout(2000);
+const d = await page.evaluate(async () => { aoa.setTime(8.5); const blob = await aoa.renderStill({ width: 800, height: 800 });
+  return await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); }); });
+(await import('fs')).writeFileSync('/tmp/vthumb/still.png', Buffer.from(d.split(',')[1], 'base64'));
+await b.close();

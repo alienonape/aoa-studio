@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="robots" content="noindex, nofollow"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"/>
+<title>AoA Studio — Alien on Ape 3D</title>
+<meta name="aoa-build" content="bk202612180906"/>
+<!-- GOchain GLBs (GOchain_chain.glb + GOchain_card.glb): served from this deploy. Production on the bucket: https://alienonape.s3.us-east-2.amazonaws.com/Glb/ -->
+<meta name="aoa-gochain-base" content="./assets/gochain/"/>
+<link rel="icon" href="data:,"/>
+<link rel="stylesheet" href="./style.css?v=bk202612180906"/>
+<link rel="preconnect" href="https://alienonape.s3.us-east-2.amazonaws.com" crossorigin/>
+<link rel="dns-prefetch" href="https://alienonape.s3.us-east-2.amazonaws.com"/>
+<script type="importmap">
+{"imports":{
+  "three":"./vendor/three/build/three.module.min.js",
+  "three/addons/":"./vendor/three/examples/jsm/"
+}}
+</script>
+<link rel="modulepreload" href="./vendor/three/build/three.module.min.js"/>
+<link rel="modulepreload" href="./js/main.js?v=bk202612180906"/>
+<link rel="modulepreload" href="./vendor/three/examples/jsm/loaders/GLTFLoader.js"/>
+<link rel="modulepreload" href="./vendor/three/examples/jsm/utils/BufferGeometryUtils.js"/>
+<link rel="modulepreload" href="./vendor/three/examples/jsm/controls/OrbitControls.js"/>
+<link rel="modulepreload" href="./vendor/three/examples/jsm/utils/SkeletonUtils.js"/>
+<link rel="modulepreload" href="./vendor/three/examples/jsm/environments/RoomEnvironment.js"/>
+<link rel="modulepreload" href="./js/config.js?v=bk202612180906"/>
+<link rel="modulepreload" href="./js/wallet.js?v=bk202612180906"/>
+<link rel="modulepreload" href="./js/poses.js?v=bk202612180906"/>
+<link rel="modulepreload" href="./js/dances.js?v=bk202612180906"/>
+<link rel="modulepreload" href="./layouts/a.js?v=bk202612180906"/>
+<link rel="modulepreload" href="./layouts/common.js?v=bk202612180906"/>
+<link rel="preload" as="style" href="./layouts/a.css?v=bk202612180906"/>
+<script>/* preboot: (1) Game Locker shell styles from first paint;
+   (2) start the token's metadata + MML + GLB downloads immediately, in parallel with the JS modules (js/main.js picks
+   them up from window.__aoaPre); (3) drive the loader's progress bar from real byte counts. Keep this block. */
+(function(){
+var q=new URLSearchParams(location.search),H=document.documentElement;H.classList.add('preboot','lyA');
+// two loaders, one picked at random each time the overlay shows: A = eye glow (static white mascot, pulsing red eyes),
+// B = fill/bob (bobbing navy mascot fills white with the real progress, blinking eyes). ?loader=a|b forces one.
+var LF=(q.get('loader')||'').toLowerCase();
+function pickLoader(){var k=LF==='a'||LF==='b'?LF:(Math.random()<.5?'a':'b');H.classList.remove('ldA','ldB');H.classList.add(k==='a'?'ldA':'ldB');return k;}
+pickLoader();
+var S3='https://alienonape.s3.us-east-2.amazonaws.com',px=q.get('proxy')==='1',U=function(u){return px?u.replace(S3,'/s3'):u;};
+var qi=q.get('id'),id=(qi!==null&&qi.trim()!==''&&isFinite(+qi))?Math.max(0,Math.min(3333,Math.round(+qi))):1+Math.floor(Math.random()*3333);   // [2026-10-27] no ?id= → a RANDOM token 1–3333 (every one has metadata + MML; was #656). main.js reuses this pick (__aoaPre.id)
+var P=window.__aoaPre={pickLoader:pickLoader,id:id,S3:S3,bufs:new Map(),texts:new Map(),track:null,shown:0};
+// fetch a binary with byte progress; entries are shared with main.js (P.bufs keyed by the canonical S3 URL)
+P.buf=function(url,opt){var e=P.bufs.get(url);if(e)return e;opt=opt||{};e={loaded:0,total:0,done:false,prefetch:!!opt.prefetch};
+  var ac=window.AbortController?new AbortController():null;e.abort=function(){if(ac&&!e.done)ac.abort();};
+  e.p=fetch(opt.via||U(url),{mode:'cors',signal:ac&&ac.signal,priority:opt.prefetch?'low':'high'}).then(function(r){
+    if(!r.ok)throw new Error(r.status+' '+url);e.total=+r.headers.get('content-length')||0;
+    if(!r.body||!r.body.getReader)return r.arrayBuffer().then(function(b){e.loaded=e.total=b.byteLength;e.done=true;return b;});
+    var rd=r.body.getReader(),ch=[];
+    return (function pump(){return rd.read().then(function(x){if(x.done){var o=new Uint8Array(e.loaded),n=0;ch.forEach(function(c){o.set(c,n);n+=c.length;});e.total=e.loaded;e.done=true;return o.buffer;}
+      ch.push(x.value);e.loaded+=x.value.length;if(e.loaded>e.total)e.total=e.loaded;return pump();});})();});
+  e.p.catch(function(){if(P.bufs.get(url)===e)P.bufs.delete(url);});P.bufs.set(url,e);return e;};
+P.text=function(url){if(!P.texts.has(url)){var t=fetch(U(url)).then(function(r){if(!r.ok)throw new Error(r.status+' '+url);return r.text();});t.catch(function(){P.texts.delete(url);});P.texts.set(url,t);}return P.texts.get(url);};
+P.glbUrl=function(src){var f=decodeURIComponent(src.split('/Glb/').pop().replace(/\+/g,' '));if(f==='GOchain.glb'){var m=document.querySelector('meta[name="aoa-gochain-base"]');return new URL((m&&m.content||'./assets/gochain/')+'GOchain_chain.glb',location.href).href;}return S3+'/Glb/'+encodeURIComponent(f).replace(/%20/g,'+');};
+// progress of the current load: {urls:[...], step:0..1 for meta/mml, done}
+P.frac=function(){var t=P.track;if(!t)return 0;if(t.done)return 1;var L=0,T=0;
+  t.urls.forEach(function(u){var e=P.bufs.get(u),tot=e&&e.total||2.5e6;T+=tot;L+=e?(e.done?tot:Math.min(e.loaded,tot)):(t.have&&t.have.has(u)?tot:0);});
+  var f=.04+.06*(t.step||0)+(T?.86*L/T:0);return Math.min(.97,f);};
+P.begin=function(){P.track={urls:[],step:0,have:new Set()};P.shown=0;};
+setInterval(function(){var el=document.getElementById('loadingFill');if(!el||!P.track)return;var f=Math.max(P.shown,P.frac());P.shown=f;el.style.width=(f*100).toFixed(1)+'%';},100);
+// loader B body fill = the green bar's value (read from the bar itself, so both always agree; eased toward it)
+(function(){var cur=0;function step(){var el=document.getElementById('loadingFill'),r=document.getElementById('egFillRect');
+  if(el&&r){var t=(parseFloat(el.style.width)||0)/100;cur=t<cur-.02?t:cur+(t-cur)*.18;if(Math.abs(t-cur)<.001)cur=t;r.setAttribute('y',(615*(1-cur)).toFixed(1));}
+  requestAnimationFrame(step);}requestAnimationFrame(step);})();
+P.begin();
+var PB=q.get('coll')==='bayc'||q.get('coll')==='botb'||(qi!==null&&isFinite(+qi)&&+qi>3333);   // [2026-11-13] BAYC fren link: main.js loads the ape's own GLB, skip the alien prefetch
+if(id>0&&!PB)P.meta=P.text(S3+'/metadata/'+id);
+P.mml=PB?Promise.resolve(''):P.text(S3+'/Mml/'+id+'.mml');
+P.mml.then(function(t){P.track.step=1;var slot={chains:'chain',headwear:'headwear',eyes:'eyes'};
+  var m=t.match(/<m-character[^>]*src="([^"]+)"/);if(m&&!q.get('skin')){var u=P.glbUrl(m[1]);P.track.urls.push(u);P.buf(u);}
+  t.replace(/<m-model[^>]*>/g,function(tag){var s=/src="([^"]+)"/.exec(tag),c=/class="([^"]*)"/.exec(tag);if(s&&!(c&&slot[c[1]]&&q.get(slot[c[1]]))){var u=P.glbUrl(s[1]);P.track.urls.push(u);P.buf(u);}return tag;});
+}).catch(function(){});
+var f=document.createElement('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;600;700&display=swap';document.head.appendChild(f);
+})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<style>html.preboot,html.preboot body{background:#070b14}
+/* Game Locker loaders (one picked at random per overlay; html.ldA / html.ldB). Both: mascot + eyes-only overlay,
+   'LOADING AOA #id' + green bar driven by real progress.
+   A (eye glow): static white mascot; eyes pulse dark→bright red with a red glow (1.6s ease-in-out).
+   B (fill/bob): mascot bobs; navy body fills white from the bottom with the SAME value as the green bar; eyes blink. */
+html.lyA #loading{background:#070b14;gap:22px}
+html.lyA.booted #loading{background:#070b14b3}
+html.lyA #loading .eg{display:block;position:relative;width:120px}
+html.lyA .eg svg{display:block;width:120px;height:auto;overflow:visible}
+html.lyA .eg .eg-e{position:absolute;left:0;top:0}
+html.ldA .eg .eg-navy{fill:#fff}
+html.ldA .eg .eg-fill{display:none}
+html.ldA .eg .eg-e{animation:egGlow 1.6s ease-in-out infinite}
+html.ldA .eg .eg-eyes{fill:#4a0a0c;animation:egEyes 1.6s ease-in-out infinite}
+@keyframes egEyes{0%,100%{fill:#4a0a0c}50%{fill:#ff2a2e}}
+@keyframes egGlow{0%,100%{filter:drop-shadow(0 0 0 #ff1b2000) drop-shadow(0 0 0 #ff1b2000) drop-shadow(0 0 0 #ff1b2000)}50%{filter:drop-shadow(0 0 6px #ff1b20) drop-shadow(0 0 18px #ff1b20) drop-shadow(0 0 36px #ff1b20aa)}}
+html.ldB #loading .eg{animation:egBob 1.8s ease-in-out infinite}
+@keyframes egBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+html.ldB .eg .eg-eyes{fill:#ff1b20}
+html.ldB .eg .eg-blink{transform-box:fill-box;transform-origin:center;animation:egBlink 3.2s infinite}
+@keyframes egBlink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+html.lyA #loadingText{font:700 13px Rajdhani,"Arial Narrow",Arial,sans-serif;letter-spacing:.28em;color:#9fb4d8;text-transform:uppercase}
+html.lyA #loading .track{width:200px;height:4px;background:#16203a;border-radius:0}
+html.lyA #loadingFill{background:#7cff4f}
+@media (prefers-reduced-motion:reduce){html.ldA .eg .eg-e,html.ldA .eg .eg-eyes{animation-duration:3.2s}html.ldB #loading .eg{animation:none}}</style>
+</head>
+<body>
+<div id="loading"><div class="eg" aria-hidden="true"><svg class="eg-b" viewBox="0 0 377 615"><defs><path id="egBody" transform="matrix(.025 0 0 -.025 0 615)" d="M7165 23640 c-99 -3 -238 -14 -310 -23 -71 -10 -197 -26 -280 -38 -244 -32 -508 -82 -635 -119 -36 -10 -164 -46 -285 -80 -1154 -320 -2227 -995 -3038 -1908 -171 -193 -204 -234 -337 -412 -561 -754 -908 -1506 -1150 -2490 -10 -41 -23 -95 -30 -120 -6 -25 -17 -85 -25 -135 -8 -49 -19 -112 -25 -140 -17 -88 -49 -355 -60 -500 -5 -77 -15 -207 -21 -290 -24 -319 34 -1227 91 -1426 6 -19 10 -48 10 -65 0 -16 9 -64 19 -105 10 -41 22 -94 25 -119 4 -25 13 -67 21 -95 8 -27 26 -99 40 -160 50 -207 156 -551 241 -782 280 -760 687 -1498 1238 -2243 903 -1221 2152 -2325 3271 -2890 870 -439 1557 -563 2210 -398 856 217 1705 692 2605 1457 1469 1250 2603 2884 3073 4428 77 253 92 304 122 428 14 61 32 133 40 160 8 28 17 70 21 95 3 25 15 78 25 119 10 41 19 89 19 105 0 17 4 46 10 65 57 199 115 1107 91 1426 -6 83 -16 213 -21 290 -11 145 -43 412 -60 500 -6 28 -17 91 -25 140 -8 50 -19 110 -25 135 -7 25 -20 79 -30 120 -242 984 -589 1736 -1150 2490 -133 178 -166 219 -337 412 -811 913 -1884 1588 -3038 1908 -121 34 -249 70 -285 80 -127 37 -392 87 -635 119 -82 12 -206 28 -275 37 -222 29 -673 39 -1095 24z M4838 9592 c-35 -14 -215 -191 -358 -351 -598 -671 -1092 -1518 -1388 -2382 -81 -236 -148 -475 -177 -634 -8 -38 -21 -97 -29 -130 -9 -32 -16 -75 -16 -95 -1 -19 -7 -64 -15 -100 -42 -187 -41 -817 1 -998 106 -457 237 -691 499 -885 250 -186 644 -255 733 -129 29 40 39 139 67 637 3 61 11 146 16 190 6 44 17 134 24 200 23 209 95 615 141 785 8 30 18 73 23 95 47 207 188 651 275 864 71 173 156 359 182 397 13 19 31 48 40 65 22 44 38 25 25 -32 -38 -173 -143 -740 -162 -874 -5 -38 -16 -113 -24 -165 -8 -52 -19 -140 -25 -196 -5 -55 -14 -122 -19 -150 -6 -27 -15 -121 -21 -209 -6 -88 -15 -212 -20 -275 -21 -245 -32 -1019 -27 -1777 6 -888 17 -791 -103 -862 -453 -270 -746 -764 -691 -1167 44 -316 294 -460 866 -499 241 -17 1091 -20 1339 -5 602 36 921 250 967 649 5 46 14 102 18 125 5 22 12 84 16 136 3 52 12 142 20 200 8 58 17 146 20 195 4 50 10 119 15 155 5 36 16 148 25 249 8 102 19 212 24 245 6 34 13 102 16 151 8 114 21 162 45 175 26 14 764 14 790 0 24 -13 37 -61 45 -175 3 -49 10 -117 16 -151 5 -33 16 -143 24 -245 9 -101 20 -213 25 -249 5 -36 11 -105 15 -155 3 -49 12 -137 20 -195 8 -58 17 -148 20 -200 4 -52 11 -114 16 -136 4 -23 13 -79 18 -125 46 -399 365 -613 967 -649 248 -15 1098 -12 1339 5 572 39 822 183 866 499 55 403 -238 897 -691 1167 -120 71 -109 -26 -103 862 5 758 -6 1532 -27 1777 -5 63 -14 187 -20 275 -6 88 -15 182 -21 209 -5 28 -14 95 -19 150 -6 56 -17 144 -25 196 -8 52 -19 127 -24 165 -19 134 -124 701 -162 874 -13 57 3 76 25 32 9 -17 27 -46 40 -65 26 -38 111 -224 182 -397 87 -213 228 -657 275 -864 5 -22 15 -65 23 -95 46 -170 118 -576 141 -785 7 -66 18 -156 24 -200 5 -44 13 -129 16 -190 28 -498 38 -597 67 -637 89 -126 483 -57 733 129 262 194 393 428 499 885 42 181 43 811 1 998 -8 36 -14 81 -15 100 0 20 -7 63 -16 95 -8 33 -21 92 -29 130 -53 286 -189 708 -352 1090 -348 817 -940 1703 -1458 2181 -142 131 -124 132 -319 -14 -481 -359 -1001 -639 -1467 -790 -183 -59 -473 -132 -526 -132 -17 0 -66 -8 -109 -17 -67 -15 -131 -18 -409 -18 -278 0 -342 3 -409 18 -43 9 -92 17 -109 17 -53 0 -343 73 -526 132 -466 151 -986 431 -1468 791 -142 106 -173 122 -205 109z"/><clipPath id="egClip"><rect id="egFillRect" x="0" y="615" width="377" height="615"/></clipPath></defs><use class="eg-navy" href="#egBody" fill="#1d2a44"/><g class="eg-fill" clip-path="url(#egClip)"><use href="#egBody" fill="#fff"/></g></svg><svg class="eg-e" viewBox="0 0 377 615"><g class="eg-blink"><path class="eg-eyes" transform="matrix(.025 0 0 -.025 0 615)" d="M2907 16964 c-371 -41 -649 -252 -714 -544 -39 -175 -16 -538 51 -805 242 -963 977 -1834 1941 -2299 55 -26 123 -59 150 -73 28 -13 86 -37 130 -52 44 -16 105 -38 135 -49 214 -79 565 -164 761 -184 168 -18 620 -15 705 4 212 48 372 173 428 336 46 132 41 519 -9 718 -13 55 -33 140 -44 189 -53 237 -231 688 -367 928 -714 1258 -1936 1965 -3167 1831z M11580 16964 c-678 -64 -1453 -480 -1996 -1072 -427 -466 -794 -1142 -915 -1687 -11 -49 -31 -134 -44 -189 -50 -199 -55 -586 -9 -718 56 -163 216 -288 428 -336 85 -19 537 -22 705 -4 196 20 547 105 761 184 30 11 91 33 135 49 44 15 103 39 130 52 28 14 95 47 150 73 964 465 1699 1336 1941 2299 97 386 94 764 -7 960 -167 324 -591 453 -1279 389z"/></g></svg></div><div id="loadingText">Loading…</div><div class="track"><div id="loadingFill"></div></div></div>
+<script>document.getElementById('loadingText').textContent='Loading AOA #'+window.__aoaPre.id;</script>
+<canvas id="c"></canvas>
+
+<div id="toast"></div>
+<div id="rec" class="hidden">● REC <span id="recT">0.0</span>s</div>
+
+<script type="module" src="./js/main.js?v=bk202612180906"></script>
+</body>
+</html>

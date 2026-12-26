@@ -1,0 +1,117 @@
+/* AoA ARMORY HUD (js/armory.js). Phone-first, mobile-shooter style: round see-through buttons, thin outlines, no panels.
+   Accent #7cff4f · brand teal #1FA39C (on dark) · red #FF1B20 sparingly · Barlow Condensed + IBM Plex Mono (bundled, OFL). */
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(../assets/fonts/BarlowCondensed-Bold.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:600;font-display:swap;src:url(../assets/fonts/BarlowCondensed-SemiBold.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(../assets/fonts/IBMPlexMono-Medium.woff2) format("woff2")}
+/* studio UI off while the avatar is in the bunker (the canvas stays in #lkStage) */
+html.aoa-armory #lk>:not(#lkStage),html.aoa-armory #byBar,html.aoa-armory #loading{display:none!important}
+html.aoa-armory,html.aoa-armory body{overscroll-behavior:none;background:#07090b}
+.arm{--acc:#7cff4f;--teal:#1FA39C;--red:#FF1B20;--ux:0px;--sl:calc(env(safe-area-inset-left,0px) + var(--ux));--sr:calc(env(safe-area-inset-right,0px) + var(--ux));--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+  position:fixed;inset:0;z-index:50;display:none;font-family:"Barlow Condensed",system-ui,sans-serif;color:#f2f7f5;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.arm.show{display:block}
+.arm.pc.locked{cursor:none}
+.arm button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.arm .arm-top,.arm .arm-btn,.arm .arm-cross,.arm .arm-ammo,.arm .arm-hits,.arm .arm-stick{opacity:0;transition:opacity .35s}
+.arm.playing .arm-top,.arm.playing .arm-btn,.arm.playing .arm-cross,.arm.playing .arm-hits{opacity:1}
+.arm.playing.armed .arm-ammo{opacity:1}
+/* brand chip (UFO Logo 2.0) */
+.arm-brand{position:absolute;left:calc(14px + var(--sl));top:calc(12px + var(--st));display:flex;align-items:center;gap:9px;pointer-events:none;filter:drop-shadow(0 1px 3px #000c)}
+.arm-brand img{height:26px;width:auto;display:block}
+.arm-brand b{display:block;font:700 19px/1 "Barlow Condensed",sans-serif;letter-spacing:.2em;color:#fff}
+.arm-brand span{display:block;margin-top:2px;font:500 9px/1 "IBM Plex Mono",monospace;letter-spacing:.14em;color:var(--teal)}
+/* hits counter */
+.arm-hits{position:absolute;left:50%;top:calc(10px + var(--st));transform:translateX(-50%);text-align:center;pointer-events:none;text-shadow:0 1px 4px #000}
+.arm-hits b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.arm-hits span{display:block;font:500 9px/1 "IBM Plex Mono",monospace;letter-spacing:.22em;color:#dfe8e5}
+/* top-right icons: emote + leave */
+.arm-top{position:absolute;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:flex;gap:10px}
+.arm-ico{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;padding:0;background:#00000038;border:1.5px solid #ffffff8c;backdrop-filter:blur(2px)}
+.arm-ico svg{width:21px;height:21px}
+.arm-ico:active,.arm-ico.on{border-color:var(--acc);color:var(--acc)}
+/* crosshair */
+.arm-cross{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+.arm-cross i{position:absolute;background:#fff;box-shadow:0 0 2px #000;border-radius:1px}
+.arm-cross i:nth-child(1),.arm-cross i:nth-child(2){width:2px;height:8px;left:-1px}.arm-cross i:nth-child(1){top:-14px}.arm-cross i:nth-child(2){top:6px}
+.arm-cross i:nth-child(3),.arm-cross i:nth-child(4){height:2px;width:8px;top:-1px}.arm-cross i:nth-child(3){left:-14px}.arm-cross i:nth-child(4){left:6px}
+.arm.playing:not(.armed) .arm-cross{opacity:.45}
+.arm.moving .arm-cross{transform:scale(1.35)}
+.arm.hitmark .arm-cross i{background:var(--red)}
+.arm.hitmark .arm-cross{transform:rotate(45deg) scale(1.15)}
+/* ammo */
+.arm-ammo{position:absolute;right:calc(26px + var(--sr));bottom:calc(150px + var(--sb));text-align:right;pointer-events:none;text-shadow:0 1px 4px #000}
+.arm-ammo b{font:700 34px/1 "Barlow Condensed",sans-serif;color:#fff}
+.arm-ammo span{margin-left:4px;font:600 16px "Barlow Condensed",sans-serif;color:#cfd8d5}
+.arm-ammo em{display:block;font:500 9px/1.4 "IBM Plex Mono",monospace;font-style:normal;letter-spacing:.18em;color:var(--teal)}
+.arm-ammo.low b{color:var(--red)}.arm-ammo.reloading b{color:var(--acc)}
+.arm.pc .arm-ammo{bottom:calc(26px + var(--sb))}
+/* prompt + banner */
+.arm-prompt{position:absolute;left:50%;bottom:28%;transform:translateX(-50%);white-space:nowrap;padding:7px 16px;border-radius:18px;background:#0000005c;border:1px solid #ffffff40;
+  font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.14em;opacity:0;transition:opacity .25s;pointer-events:none}
+.arm-prompt.show{opacity:1}
+.arm-banner{position:absolute;left:0;right:0;top:19%;text-align:center;opacity:0;transform:translateY(-6px);transition:opacity .35s,transform .35s;pointer-events:none;text-shadow:0 2px 8px #000}
+.arm-banner.show{opacity:1;transform:none}
+.arm-banner b{display:block;font:700 clamp(26px,5.4vmin,44px)/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;color:#fff}
+.arm-banner span{display:inline-block;margin-top:8px;padding-top:6px;border-top:1.5px solid var(--acc);font:500 clamp(9px,1.8vmin,12px)/1 "IBM Plex Mono",monospace;letter-spacing:.2em;color:var(--acc)}
+/* keybind hint (first visit, fades) */
+.arm-hint{position:absolute;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:6px 14px;width:min(92vw,760px);pointer-events:none;
+  font:600 14px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#e7efec;text-shadow:0 1px 3px #000}
+.arm-hint b{width:100%;text-align:center;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.3em;color:var(--teal)}
+.arm-hint kbd{display:inline-block;min-width:20px;margin-right:5px;padding:1px 6px;border:1px solid #ffffff80;border-radius:5px;font:500 11px/1.5 "IBM Plex Mono",monospace;text-align:center;background:#0000004d}
+.arm.pc .arm-hint{display:flex}
+.arm-thint{position:absolute;left:0;right:0;bottom:44%;display:none;justify-content:space-around;pointer-events:none;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.24em;color:#ffffffb3;text-shadow:0 1px 3px #000}
+.arm.touch .arm-thint{display:flex}
+/* floating joystick */
+.arm-stick{position:absolute;left:calc(96px + var(--sl));top:calc(100% - 140px - var(--sb));width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:1.5px solid #ffffff6b;background:#00000026;pointer-events:none;display:none}
+.arm.touch.playing .arm-stick{display:block;opacity:.4}
+.arm.touch.playing .arm-stick.on{opacity:1}
+.arm-knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px 0 0 -25px;border-radius:50%;background:#ffffff4d;border:1.5px solid #ffffffb3}
+.arm-stick.on .arm-knob{background:#7cff4f40;border-color:var(--acc)}
+/* action buttons (touch) */
+.arm-btn{position:absolute;display:none;place-items:center;padding:0;border-radius:50%;background:#0a0c0e38;border:1.5px solid #ffffff85;backdrop-filter:blur(2px)}
+.arm.touch .arm-btn{display:grid}
+.arm-btn svg{width:46%;height:46%}
+.arm-btn.on{background:#7cff4f40;border-color:var(--acc);color:var(--acc)}
+.arm-btn.active{border-color:var(--acc);color:var(--acc)}
+.arm-fire{right:calc(26px + var(--sr));bottom:calc(30px + var(--sb));width:88px;height:88px;border-width:2px}
+.arm-fire svg{width:52%;height:52%}
+.arm-fire2{left:calc(20px + var(--sl));bottom:calc(44% - 30px);width:58px;height:58px}
+.arm-jump{right:calc(128px + var(--sr));bottom:calc(26px + var(--sb));width:58px;height:58px}
+.arm-crouch{right:calc(36px + var(--sr));bottom:calc(132px + var(--sb));width:52px;height:52px}
+.arm-reload{right:calc(112px + var(--sr));bottom:calc(104px + var(--sb));width:46px;height:46px}
+.arm.playing:not(.armed) .arm-fire,.arm.playing:not(.armed) .arm-fire2,.arm.playing:not(.armed) .arm-reload{opacity:.45}
+.arm.touch .arm-ammo{right:calc(36px + var(--sr) + 64px);bottom:calc(190px + var(--sb))}
+/* short landscape phones: tighter */
+@media (max-height:500px) and (orientation:landscape){
+  .arm-brand img{height:20px}.arm-brand b{font-size:16px}.arm-hits b{font-size:28px}
+  .arm-fire{width:76px;height:76px;right:calc(22px + var(--sr));bottom:calc(20px + var(--sb))}
+  .arm-jump{right:calc(110px + var(--sr));bottom:calc(16px + var(--sb));width:52px;height:52px}
+  .arm-crouch{right:calc(28px + var(--sr));bottom:calc(110px + var(--sb));width:46px;height:46px}
+  .arm-reload{right:calc(96px + var(--sr));bottom:calc(86px + var(--sb));width:42px;height:42px}
+  .arm-fire2{bottom:calc(50% - 10px)}
+  .arm.touch .arm-ammo{bottom:calc(160px + var(--sb));right:calc(90px + var(--sr))}
+  .arm-stick{left:calc(110px + var(--sl));top:calc(100% - 100px - var(--sb))}
+  .arm-banner{top:14%}.arm-prompt{bottom:22%}
+}
+@media (max-width:380px){.arm-brand div{display:none}}
+/* teleport flash / glitch overlay, driven per frame from js (--fl flash, --gl glitch, --gx jitter) */
+.arm-fx{position:fixed;inset:0;z-index:70;pointer-events:none;display:none;--fl:0;--gl:0;--gx:0px}
+.arm-fx.on{display:block}
+.arm-fx-glow{position:absolute;inset:0;opacity:var(--fl);background:radial-gradient(circle at 50% 46%,#ffffff 0,#e8fff0 18%,#7cff4fcc 42%,#1FA39C99 66%,#00302ecc 100%)}
+.arm-fx img{position:absolute;left:50%;top:46%;width:min(46vmin,420px);transform:translate(calc(-50% + var(--gx)),-50%);opacity:calc(var(--fl) * 1.15 - .15);filter:drop-shadow(0 0 14px #00605D)}
+.arm-fx img{filter:brightness(0) saturate(100%) invert(19%) sepia(92%) saturate(1392%) hue-rotate(152deg) brightness(70%)}
+.arm-fx-scan{position:absolute;inset:0;opacity:calc(var(--gl) * .55);transform:translateX(var(--gx));mix-blend-mode:screen;
+  background:repeating-linear-gradient(0deg,#7cff4f26 0 2px,transparent 2px 5px),linear-gradient(90deg,#ff1b2014,transparent 30%,transparent 70%,#1FA39C22)}
+/* ultrawide (21:9, 32:9): edge HUD stays inside a centred 16:9 column instead of pinning to the far screen edges */
+@media (min-aspect-ratio:2/1){.arm{--ux:calc((100vw - 177.78vh) / 2)}}
+/* big desktop screens (1440p+ tall): scale the HUD type/icons up a little */
+@media (min-height:1300px) and (pointer:fine){.arm-brand img{height:34px}.arm-brand b{font-size:24px}.arm-hits b{font-size:44px}.arm-ammo b{font-size:44px}.arm-ammo em{font-size:12px}
+  .arm-ico{width:52px;height:52px}.arm-ico svg{width:26px;height:26px}.arm-hint{font-size:17px;width:min(92vw,960px)}.arm-prompt{font-size:19px}}
+/* equip / unequip cinematic: letterbox bars (scale with the viewport), gameplay HUD fades out for the shot */
+.arm-cine{position:absolute;inset:0;pointer-events:none}
+.arm-cine i{position:absolute;left:0;right:0;height:min(8vh,11vw);background:#000;transform:scaleY(0);transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.arm-cine i:first-child{top:0;transform-origin:top}.arm-cine i:last-child{bottom:0;transform-origin:bottom}
+.arm.cine .arm-cine i{transform:scaleY(1)}
+.arm.cine-out .arm-cine i{height:min(5vh,7vw)}
+.arm.cine .arm-btn,.arm.cine .arm-cross,.arm.cine .arm-stick,.arm.cine .arm-ammo,.arm.cine .arm-top,.arm.cine .arm-thint,.arm.cine .arm-prompt,.arm.cine .arm-hint,.arm.cine .arm-banner{opacity:0!important;pointer-events:none}
+.arm.cine .arm-brand,.arm.cine .arm-hits{opacity:.0;transition:opacity .3s}
+.arm-brand,.arm-hits{transition:opacity .3s}

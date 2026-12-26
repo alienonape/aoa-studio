@@ -1,0 +1,42 @@
+# keep notes out of the deployed site (they would otherwise be served as static files)
+DEPLOY.md
+README.md
+.gitignore
+*.zip
+.DS_Store
+.build_id
+
+# preview upload exclusions (2026-10-27)
+SETUP-LOGIN.md
+.env*
+.vercel
+docs
+LOCAL_COPY_README.txt
+
+# dev tools (2026-10-30)
+tools
+
+# local WalletConnect return tests (2026-10-31)
+tools_test
+
+# backups + work notes (2026-10-31)
+_archive_v1
+work_notes.md
+
+# local work notes / archives (2026-11-01)
+work_notes.md
+_archive_v1
+
+# armory preview screenshots / captures (2026-11-05)
+preview
+work_notes_leo_2026-11-18.md
+
+# local build output / deps (Vercel builds dist remotely)
+dist
+node_modules
+tools
+tools_test
+
+# local Tclaws-fix backups (2026-11-23)
+backups_2026-11-23_tclaws_fixes
+PROGRESS_NOTES.md

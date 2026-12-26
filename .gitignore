@@ -1,0 +1,18 @@
+# AoA Studio (static site)
+node_modules/
+.vercel/
+.cache/
+*.zip
+.DS_Store
+Thumbs.db
+*.log
+.env*
+.vercel
+__pycache__/
+
+# Mudwater packs emote GLB: ship packs file on this preview so Frens Mudwater loads (still ignore other *.glb)
+assets/frens/mudwater/*.glb
+!assets/frens/mudwater/mudwater_packs.glb
+
+# build output (Vercel outputDirectory; not committed)
+dist/

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>Sign in · AoA Studio</title>
+<link rel="icon" href="data:,"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=Rajdhani:wght@500;600;700&display=swap"/>
+<style>
+:root{--bg:#070b14;--ink:#e9f0ff;--mut:#8b97b3;--acc:#7cff4f;--red:#FF1B20;--disp:"Russo One",system-ui,sans-serif;--ui:"Rajdhani",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:600 16px var(--ui)}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px;
+  background:radial-gradient(ellipse at 50% 110%,#7cff4f22,transparent 55%),repeating-linear-gradient(115deg,#ffffff05 0 2px,transparent 2px 22px),var(--bg)}
+.card{width:min(420px,100%);background:linear-gradient(160deg,#111a2dee,#0b1222f0);border:1px solid #ffffff1a;border-left:4px solid var(--acc);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 22px),calc(100% - 22px) 100%,0 100%);padding:28px 28px 30px;box-shadow:0 20px 60px #000a}
+.tag{display:flex;align-items:center;gap:8px;font:700 12px var(--ui);letter-spacing:.24em;color:var(--acc)}
+.tag img{height:34px;width:auto}
+h1{font:400 32px/1.05 var(--disp);font-style:italic;letter-spacing:.03em;margin:10px 0 4px}
+.sub{color:var(--mut);font-size:14px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 22px}
+label{display:block;font:700 12px var(--ui);letter-spacing:.22em;color:var(--mut);margin:0 0 6px;text-transform:uppercase}
+.field{position:relative;margin-bottom:16px}
+.field .at{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--acc);font:400 18px var(--disp);pointer-events:none;z-index:1}
+input{width:100%;height:48px;background:#050811;border:1px solid #ffffff2a;color:var(--ink);font:600 18px var(--ui);letter-spacing:.04em;padding:0 14px;outline:none;
+  clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);border-radius:0}
+#handle{padding-left:36px}
+input:focus{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.hint{font-size:12px;color:var(--mut);margin-top:5px;letter-spacing:.06em}
+button{width:100%;height:56px;margin-top:8px;border:0;cursor:pointer;background:linear-gradient(180deg,#a8ff7a,#5ad12a);color:#071002;
+  font:400 24px var(--disp);font-style:italic;letter-spacing:.08em;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);box-shadow:inset 0 -5px 0 #0003}
+button:hover,button:focus-visible{filter:brightness(1.08);outline:none}
+.err{display:none;margin:0 0 16px;padding:10px 12px;background:#2a0a0d;border-left:3px solid var(--red);color:#ffd0d1;font-size:15px;letter-spacing:.04em}
+.err.show{display:block}
+.foot{margin-top:18px;font-size:12px;color:var(--mut);letter-spacing:.12em;text-align:center;text-transform:uppercase}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="tag"><img src="/assets/brand/aoa_mascot_white.svg" alt=""/><span>ALIEN ON APE · STUDIO</span></div>
+  <h1>PLAYER SIGN IN</h1>
+  <p class="sub">Members only</p>
+  <div class="err" id="err" role="alert"></div>
+  <form method="post" action="/login" autocomplete="on">
+    <input type="hidden" name="next" id="next"/>
+    <div class="field-wrap">
+      <label for="handle">X handle</label>
+      <div class="field"><span class="at">@</span><input id="handle" name="handle" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="yourhandle"/></div>
+    </div>
+    <label for="password">Password</label>
+    <div class="field"><input id="password" name="password" type="password" required autocomplete="current-password"/></div>
+    <button type="submit">SIGN IN</button>
+  </form>
+  <div class="foot">Access is managed by the AoA team</div>
+</main>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), e = q.get('e'), box = document.getElementById('err');
+  var msg = { bad: 'Wrong X handle or password. Try again.', rate: 'Too many attempts. Wait a few minutes and try again.', config: 'Sign-in is not configured yet.' }[e];
+  if (msg) { box.textContent = msg; box.classList.add('show'); }
+  var n = q.get('next'); if (n && n.charAt(0) === '/' && n.charAt(1) !== '/') document.getElementById('next').value = n;
+  var hi = document.getElementById('handle'); hi.addEventListener('input', function () { if (hi.value.charAt(0) === '@') hi.value = hi.value.replace(/^@+/, ''); });
+  document.getElementById(e === 'bad' ? 'password' : 'handle').focus();
+})();
+</script>
+</body>
+</html>

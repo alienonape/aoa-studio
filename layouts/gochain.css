@@ -1,0 +1,31 @@
+/* GOchain tab (js/gochain.js) inside the Game Locker panel. Scoped to #lk .g-gochain / .gc; uses the locker's colours. */
+#lk .lk-grid.g-gochain{display:block;grid-template-columns:none}
+#lk .gc{font:600 14px/1.35 var(--ui);color:var(--ink);padding:0 2px 14px}
+#lk .gc h3{font:400 14px var(--disp);letter-spacing:.06em;color:var(--acc);margin:14px 0 6px;text-transform:uppercase}
+#lk .gc-intro,#lk .gc-sub{color:var(--mut);font-size:13px;font-weight:500}
+#lk .gc-sub{margin-top:4px}
+#lk .gc-status{color:var(--mut);font:500 11px ui-monospace,monospace;margin-top:6px}
+#lk .gc-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+#lk .gc-b{background:#111a2d;color:var(--ink);border:1px solid #ffffff2a;padding:8px 11px;font:700 13px var(--ui);letter-spacing:.06em;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+#lk .gc-b:hover{border-color:var(--acc)}#lk .gc-b:disabled{opacity:.5;cursor:default}
+#lk .gc-b.gc-p{background:var(--acc);color:#071002;border-color:var(--acc)}
+#lk .gc-in{background:#050811;color:var(--acc);border:1px solid #ffffff2a;padding:8px 10px;font:400 15px var(--disp);outline:none;width:110px}
+#lk .gc-in.gc-addr{flex:1;min-width:0;width:auto;font:500 12px ui-monospace,monospace;color:var(--ink)}
+#lk .gc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#lk .gc-grid.gc-my{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}
+#lk .gc-pick{background:#0b1222;border:2px solid #ffffff1a;padding:3px;cursor:pointer;text-align:center;font:600 11px var(--ui);color:var(--ink)}
+#lk .gc-pick img{width:100%;aspect-ratio:.58;object-fit:cover;display:block;background:#fff}
+#lk .gc-pick.mc img{object-fit:contain;background:#050811}
+#lk .gc-pick .cap{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:3px}
+#lk .gc-pick.on{border-color:var(--acc);box-shadow:0 0 10px #7cff4f55}
+#lk .gc-msg{min-height:18px;font-size:13px;color:var(--mut);margin-top:6px}#lk .gc-msg.ok{color:#7fe0c4}
+@media (max-width:760px){#lk .gc-b{padding:7px 9px;font-size:12px}#lk .gc-grid{gap:4px}#lk .gc h3{margin-top:10px}}
+/* wallet buttons: Game Locker style (angular, dark navy, brand teal edge like the CONNECT chip; red only for errors) */
+#lk .gc-wallets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#lk .gc-w.gc-wc{grid-column:span 2}
+#lk .gc-w{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;background:linear-gradient(120deg,#111a2d,#0b1222);color:#F5F3EE;border:1px solid #ffffff22;border-left:3px solid #00605D;cursor:pointer;text-align:left;font:700 13px var(--ui);letter-spacing:.06em;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+#lk .gc-w:hover{border-color:#008C86;background:#0B1F1E}#lk .gc-w:disabled{opacity:.55;cursor:wait}
+#lk .gc-w svg{width:22px;height:22px;flex:none;stroke:none!important}#lk .gc-w svg *{stroke:none!important}
+#lk .gc-w span{display:flex;flex-direction:column;min-width:0}#lk .gc-w b{font:700 14px var(--ui);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lk .gc-w small{font:500 11px var(--ui);color:var(--mut);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lk .gc-w.gc-wc{border-left-color:#008C86}
+#lk .gc-msg.err{color:#FF1B20}

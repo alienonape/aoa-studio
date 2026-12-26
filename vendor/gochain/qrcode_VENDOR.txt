@@ -1,0 +1,1 @@
+qrcode-generator 1.5.2 (MIT, Kazuhiko Arase), from npm; ESM wrapper = original + "export default qrcode", minified with esbuild. Build: gochain_rig/qr_build.
